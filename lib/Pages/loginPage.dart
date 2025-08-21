@@ -31,13 +31,6 @@ class _LoginPageState extends State<LoginPage> {
           String userid = useridController.text;
           String password = passwordController.text;
 
-          if (ConfigAP.sharedPreferences != null ||
-              ConfigAP.sharedPreferences.toString().isNotEmpty) {
-            if (ConfigAP.sharedPreferences!.get(ConfigAP.userId).toString() !=
-                userid) {
-              ConfigAP.sharedPreferences!.clear();
-            }
-
             User? user = await databaseHelper.getUsersById(userid, password);
             if (user != null) {
               await ConfigAP.sharedPreferences
@@ -64,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
             } else {
               showToast("Invalid User Name Or Password.", true);
             }
-          }
+          // }
         }
       },
       child: Container(
@@ -134,6 +127,12 @@ class _LoginPageState extends State<LoginPage> {
                     // _facebookButton(),
                     SizedBox(height: height * .055),
                     accountLabel(context, false),
+                    Center(
+                      child: Text(
+                          "Version: ${ConfigAP.sharedPreferences?.getString(ConfigAP.versionNo)}",
+                          style: const TextStyle(
+                              fontSize: 15, color: Colors.black38)),
+                    )
                   ],
                 ),
               ),

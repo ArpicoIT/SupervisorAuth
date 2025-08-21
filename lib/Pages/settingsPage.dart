@@ -13,7 +13,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final _formKey = GlobalKey<FormState>();
-  // late TextEditingController _sbuController = TextEditingController();
+
   late TextEditingController _minutesController = TextEditingController();
   late TextEditingController _posCountController = TextEditingController();
   late TextEditingController _ftpIp = TextEditingController();
@@ -21,29 +21,15 @@ class _SettingsPageState extends State<SettingsPage> {
   late TextEditingController _ftpUser = TextEditingController();
   late TextEditingController _ftpPaswd = TextEditingController();
 
-  bool _isFTPEnabled = false;
+  late TextEditingController _httpIp = TextEditingController();
+  late TextEditingController _httpPort = TextEditingController();
 
-  PackageInfo _packageInfo = PackageInfo(
-    appName: 'Unknown',
-    packageName: 'Unknown',
-    version: 'Unknown',
-    buildNumber: 'Unknown',
-    buildSignature: 'Unknown',
-    installerStore: 'Unknown',
-  );
+  bool _isFTPEnabled = false;
+  bool _isHTTPEnabled = false;
 
   @override
   void initState() {
     super.initState();
-
-    // String sbu = ConfigAP.sharedPreferences!.get(ConfigAP.sbuCode) == null ||
-    //         ConfigAP.sharedPreferences!.get(ConfigAP.sbuCode).toString().isEmpty
-    //     ? ""
-    //     : ConfigAP.sharedPreferences!.get(ConfigAP.sbuCode).toString();
-    // String loc = ConfigAP.sharedPreferences!.get(ConfigAP.locCode) == null ||
-    //         ConfigAP.sharedPreferences!.get(ConfigAP.locCode).toString().isEmpty
-    //     ? ""
-    //     : ConfigAP.sharedPreferences!.get(ConfigAP.locCode).toString();
 
     String no = ConfigAP.sharedPreferences!.get(ConfigAP.noOfPos) == null ||
             ConfigAP.sharedPreferences!.get(ConfigAP.noOfPos).toString().isEmpty
@@ -51,7 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
         : ConfigAP.sharedPreferences!.get(ConfigAP.noOfPos).toString();
 
     String min = ConfigAP.sharedPreferences!.get(ConfigAP.minutes) == null ||
-        ConfigAP.sharedPreferences!.get(ConfigAP.minutes).toString().isEmpty
+            ConfigAP.sharedPreferences!.get(ConfigAP.minutes).toString().isEmpty
         ? "2"
         : ConfigAP.sharedPreferences!.get(ConfigAP.minutes).toString();
 
@@ -79,8 +65,20 @@ class _SettingsPageState extends State<SettingsPage> {
             ? ""
             : ConfigAP.sharedPreferences!.get(ConfigAP.ftpPaswd).toString();
 
-    // _sbuController = TextEditingController(text: sbu);
-    // _locationController = TextEditingController(text: loc);
+    String httpIp = ConfigAP.sharedPreferences!.get(ConfigAP.httpIp) == null ||
+            ConfigAP.sharedPreferences!.get(ConfigAP.httpIp).toString().isEmpty
+        ? "192.168.1.241"
+        : ConfigAP.sharedPreferences!.get(ConfigAP.httpIp).toString();
+
+    String httpPort =
+        ConfigAP.sharedPreferences!.get(ConfigAP.httpPort) == null ||
+                ConfigAP.sharedPreferences!
+                    .get(ConfigAP.httpPort)
+                    .toString()
+                    .isEmpty
+            ? "8080"
+            : ConfigAP.sharedPreferences!.get(ConfigAP.httpPort).toString();
+
     _posCountController = TextEditingController(text: no);
     _minutesController = TextEditingController(text: min);
 
@@ -89,20 +87,20 @@ class _SettingsPageState extends State<SettingsPage> {
     _ftpUser = TextEditingController(text: user);
     _ftpPaswd = TextEditingController(text: passwd);
 
+    _httpIp = TextEditingController(text: httpIp);
+    _httpPort = TextEditingController(text: httpPort);
+
     if (ip.isNotEmpty) {
       setState(() {
         _isFTPEnabled = true;
       });
     }
 
-    _initPackageInfo();
-  }
-
-  Future<void> _initPackageInfo() async {
-    final info = await PackageInfo.fromPlatform();
-    setState(() {
-      _packageInfo = info;
-    });
+    if (httpIp.isNotEmpty) {
+      setState(() {
+        _isHTTPEnabled = true;
+      });
+    }
   }
 
   Widget _saveButton() {
@@ -115,11 +113,12 @@ class _SettingsPageState extends State<SettingsPage> {
           _ftpPaswd.clear();
         }
 
+        if (!_isHTTPEnabled) {
+          _httpIp.clear();
+          _httpPort.clear();
+        }
+
         if (_formKey.currentState?.validate() == true) {
-          // await ConfigAP.sharedPreferences
-          //     ?.setString(ConfigAP.sbuCode, _sbuController.text);
-          // await ConfigAP.sharedPreferences
-          //     ?.setString(ConfigAP.locCode, _locationController.text);
           await ConfigAP.sharedPreferences
               ?.setString(ConfigAP.noOfPos, _posCountController.text);
           await ConfigAP.sharedPreferences
@@ -134,6 +133,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ?.setString(ConfigAP.ftpUser, _ftpUser.text);
           await ConfigAP.sharedPreferences
               ?.setString(ConfigAP.ftpPaswd, _ftpPaswd.text);
+
+          //HTTP
+          await ConfigAP.sharedPreferences
+              ?.setString(ConfigAP.httpIp, _httpIp.text);
+          await ConfigAP.sharedPreferences
+              ?.setString(ConfigAP.httpPort, _httpPort.text);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Settings saved!')),
@@ -171,15 +176,13 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _clearButton() {
     return InkWell(
       onTap: () async {
-        // await ConfigAP.sharedPreferences?.remove(ConfigAP.sbuCode);
-        // await ConfigAP.sharedPreferences?.remove(ConfigAP.locCode);
         await ConfigAP.sharedPreferences?.remove(ConfigAP.noOfPos);
 
-        // _sbuController.clear();
         _minutesController.clear();
         _posCountController.clear();
 
         _ftpClear();
+        _httpClear();
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Fields cleared')),
@@ -217,6 +220,18 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  _httpClear() async {
+    await ConfigAP.sharedPreferences?.remove(ConfigAP.httpIp);
+    await ConfigAP.sharedPreferences?.remove(ConfigAP.httpPort);
+
+    _httpIp.clear();
+    _httpPort.clear();
+
+    setState(() {
+      _isHTTPEnabled = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -225,14 +240,6 @@ class _SettingsPageState extends State<SettingsPage> {
         key: _formKey,
         child: ListView(
           children: [
-            // GenTextFormField(
-            //     controller: _sbuController,
-            //     labelText: 'Sbu Code',
-            //     inputType: TextInputType.number),
-            // GenTextFormField(
-            //     controller: _locationController,
-            //     labelText: 'Location Code',
-            //     inputType: TextInputType.number),
             GenTextFormField(
                 controller: _posCountController,
                 labelText: 'No Of Pos Machines',
@@ -249,6 +256,7 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: (bool value) {
                 setState(() {
                   _isFTPEnabled = value; // Update state
+                  _isHTTPEnabled = false;
                 });
 
                 if (!_isFTPEnabled) {
@@ -256,7 +264,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 }
               },
               secondary: Icon(
-                _isFTPEnabled ? Icons.check : Icons.close,
+                _isFTPEnabled ? Icons.cloud_sync : Icons.close,
               ),
               activeColor: Color(ConfigAP.colorCode1),
               // Color of the switch when it's on
@@ -285,18 +293,49 @@ class _SettingsPageState extends State<SettingsPage> {
                   inputType: TextInputType.text),
             ],
             const SizedBox(height: 10.0),
+            SwitchListTile(
+              title: const Text('Enable HTTP'),
+              value: _isHTTPEnabled,
+              onChanged: (bool value) {
+                setState(() {
+                  _isHTTPEnabled = value; // Update state
+                  _isFTPEnabled = false;
+                });
+
+                if (!_isHTTPEnabled) {
+                  _httpClear();
+                }
+              },
+              secondary: Icon(
+                _isHTTPEnabled ? Icons.http : Icons.close,
+              ),
+              activeColor: Color(ConfigAP.colorCode1),
+              // Color of the switch when it's on
+              inactiveTrackColor: Color(ConfigAP.colorCode1),
+              // Track color when off
+              inactiveThumbColor:
+                  Color(ConfigAP.colorCode6), // Thumb color when off
+            ),
+            // Conditional TextFields based on the switch state
+            if (_isHTTPEnabled) ...[
+              GenTextFormField(
+                  controller: _httpIp,
+                  labelText: 'Server IP Address',
+                  inputType: TextInputType.number),
+              GenTextFormField(
+                  controller: _httpPort,
+                  labelText: 'Server Port',
+                  inputType: TextInputType.number),
+            ],
+            const SizedBox(height: 10.0),
             _saveButton(),
             const SizedBox(height: 10.0),
             _clearButton(),
             const SizedBox(height: 50.0),
-            ListTile(
-              title: Center(
-                child: Text(
-                  'Version: ${_packageInfo.version}',
-                  style: const TextStyle(
-                      fontSize: 12.0, fontWeight: FontWeight.bold),
-                ),
-              ),
+            Center(
+              child: Text(
+                  "Version: ${ConfigAP.sharedPreferences?.getString(ConfigAP.versionNo)}",
+                  style: const TextStyle(fontSize: 15, color: Colors.black38)),
             )
           ],
         ),

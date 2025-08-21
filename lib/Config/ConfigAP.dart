@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ConfigAP {
   static const String appName = "Supervisor Auth Management";
+  static const String appSName = "SupervisorAuth";
 
   static SharedPreferences? sharedPreferences;
 
@@ -27,10 +28,15 @@ class ConfigAP {
   static String noOfPos = "noOfPos";
   static String minutes = "minutes";
 
+  static String versionNo = "versionNo";
+
   static String ftpIp = "ftpIp";
   static String ftpPort = "ftpPort";
   static String ftpUser = "ftpUser";
   static String ftpPaswd = "ftpPaswd";
+
+  static String httpIp = "httpIp";
+  static String httpPort = "httpPort";
 
   static int colorCode1 = 0xFF81B3FF; //Gradient Col1
   static int colorCode2 = 0xFF1A2B85; //Gradient Col2

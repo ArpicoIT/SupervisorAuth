@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supervisor_auth/Config/ConfigAP.dart';
 import 'package:supervisor_auth/Pages/homePage.dart';
@@ -179,6 +180,7 @@ showQRCodeDialog(BuildContext context, String qrData, String posText) {
     },
   );
 }
+
 // showDialog(
 //   context: context,
 //   barrierColor: Colors.black.withOpacity(0.5), // Dark overlay

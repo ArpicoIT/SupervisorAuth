@@ -1,12 +1,10 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supervisor_auth/Config/ConfigAP.dart';
 import 'package:supervisor_auth/Helpers/comHelp.dart';
 import 'package:supervisor_auth/Helpers/hashAlgorithm.dart';
-import 'package:supervisor_auth/Pages/loginPage.dart';
 import 'package:supervisor_auth/Widgets/genTitle.dart';
 import 'indexPage.dart';
 import 'profilePage.dart';
@@ -240,6 +238,12 @@ class _WelcomePageState extends State<WelcomePage> {
                   ),
                 ),
               ]),
+        ),
+        const SizedBox(height: 30),
+        Center(
+          child: Text(
+              "Version: ${ConfigAP.sharedPreferences?.getString(ConfigAP.versionNo)}",
+              style: const TextStyle(fontSize: 15, color: Colors.black38)),
         )
       ],
     );

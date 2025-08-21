@@ -4,7 +4,6 @@ import 'package:supervisor_auth/Helpers/DatabaseHelper.dart';
 import 'package:supervisor_auth/Helpers/comHelp.dart';
 import 'package:supervisor_auth/Pages/loginPage.dart';
 import 'package:supervisor_auth/Widgets/bezierContainer.dart';
-import 'package:supervisor_auth/Widgets/genTextFormField.dart';
 import '../Widgets/genTitle.dart';
 import 'indexPage.dart';
 
@@ -85,16 +84,6 @@ class _SignUpPageState extends State<SignUpPage> {
                     const SizedBox(
                       height: 50,
                     ),
-                    // GenTextFormField(
-                    //     controller: useridController,
-                    //     obscureText: false,
-                    //     labelText: 'User ID',
-                    //     inputType: TextInputType.text),
-                    // GenTextFormField(
-                    //     controller: passwordController,
-                    //     obscureText: true,
-                    //     labelText: 'Password',
-                    //     inputType: TextInputType.text),
                     const SizedBox(
                       height: 20,
                     ),
@@ -103,14 +92,25 @@ class _SignUpPageState extends State<SignUpPage> {
                     divider('or'),
                     SizedBox(height: height * .055),
                     accountLabel(context, true),
+                    Center(
+                      child: Text(
+                          "Version: ${ConfigAP.sharedPreferences?.getString(ConfigAP.versionNo)}",
+                          style: const TextStyle(
+                              fontSize: 15, color: Colors.black38)),
+                    )
                   ],
                 ),
               ),
             ),
-            Positioned(top: 40, left: 0, child: backButton(context,(){
-              Navigator.pushReplacement(context,
-                  MaterialPageRoute(builder: (context) => const IndexPage()));
-            })),
+            Positioned(
+                top: 40,
+                left: 0,
+                child: backButton(context, () {
+                  Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const IndexPage()));
+                })),
           ],
         ),
       ),

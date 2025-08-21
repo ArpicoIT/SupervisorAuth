@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supervisor_auth/Config/ConfigAP.dart';
+import '../Helpers/VersionChecker.dart';
 import 'loginPage.dart';
 import 'signupPage.dart';
 import '../Widgets/genTitle.dart';
@@ -16,29 +16,36 @@ class IndexPage extends StatefulWidget {
 }
 
 class _IndexPageState extends State<IndexPage> {
+  String version = "";
+
   @override
-  void initState() {
+  initState() {
     super.initState();
-    requestStoragePermission();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      VersionChecker().checkForUpdate(context);
+    });
+
+    _loadVersion();
   }
 
-  Future<void> requestStoragePermission() async {
-    // Request storage permission
-    PermissionStatus status = await Permission.manageExternalStorage.request();
+  appVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    return packageInfo.version;
+  }
 
-    if (status.isGranted) {
-      // Permission granted
-      if (kDebugMode) {
-        print('Storage permission granted');
-      }
-    } else if (status.isDenied) {
-      // Permission denied
-      if (kDebugMode) {
-        print('Storage permission denied');
-      }
-    } else if (status.isPermanentlyDenied) {
-      // Open app settings to enable permission manually
-      openAppSettings();
+  Future<void> _loadVersion() async {
+    try {
+      String currentVersion = await appVersion();
+
+      await ConfigAP.sharedPreferences
+          ?.setString(ConfigAP.versionNo, currentVersion);
+      version = currentVersion;
+      setState(() {});
+
+      debugPrint("Fetched App Version: $version");
+    } catch (e) {
+      debugPrint("Error loading version: $e");
     }
   }
 
@@ -133,7 +140,13 @@ class _IndexPageState extends State<IndexPage> {
               _submitButton(),
               const SizedBox(height: 20),
               _signUpButton(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
+              Center(
+                child: Text(
+                    "Version: ${ConfigAP.sharedPreferences?.getString(ConfigAP.versionNo)}",
+                    style:
+                        const TextStyle(fontSize: 15, color: Colors.white60)),
+              )
             ],
           ),
         ),
